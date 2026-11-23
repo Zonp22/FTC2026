@@ -4,6 +4,7 @@ import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
+import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
@@ -11,14 +12,19 @@ import java.util.List;
 
 public class System
 {
-    public List<String> motorConfigs = List.of("lf", "rf", "lr", "rr", "transfer", "intake", "pollenshooter", "nectarshooter");
+    public List<String> motorConfigs = List.of("lf", "rf", "lr", "rr",
+                                                "transfer", "intake", "pollenshooter", "nectarshooter");
     public List<Boolean> motorReverses = List.of(true, false, true, false, true, true, false, false);
+    public List<String> servoConfigs = List.of("flowerR", "flowerL", "pollengate", "nectargate",
+                                                "pollenturret", "nectarturret", "pollenangel", "nectarangle");
     public String imuConfig = "imu";
 
-    private DcMotor transfer, intake, pollenShooter, nectarShooter, lf, rf, lr, rr;
-    private IMU imu;
-    private IMU.Parameters params;
+    public DcMotor transfer, intake, pollenShooter, nectarShooter, lf, rf, lr, rr;
+    public Servo flowerR, flowerL, pollengate, nectargate, pollenTurret, nectarTurret, pollenAngle, nectarAngle;
+    public IMU imu;
+    public IMU.Parameters params;
 
+    //Motors
     public void motorSetup(HardwareMap hardwareMap, List<String> configs)
     {
         lf = hardwareMap.get(DcMotor.class, configs.get(0));
@@ -89,6 +95,20 @@ public class System
 
 
 
+    //Servos
+    public void servoSetup(HardwareMap hardwareMap, List<String> configs){
+        flowerR = hardwareMap.get(Servo.class, configs.get(0));
+        flowerL = hardwareMap.get(Servo.class, configs.get(1));
+    }
+
+    public void setFlower(double position){
+        flowerR.setPosition(position);
+        flowerL.setPosition(position);
+    }
+
+
+
+    //IMU
     public void imuSetup(HardwareMap hardwareMap, String config,
                          RevHubOrientationOnRobot.LogoFacingDirection logoDirection,
                          RevHubOrientationOnRobot.UsbFacingDirection usbDirection){
