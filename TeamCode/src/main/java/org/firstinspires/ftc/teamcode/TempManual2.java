@@ -14,9 +14,9 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 @TeleOp
 public class TempManual2 extends LinearOpMode {
 
-    private static final double POLLEN_KS = 0.11;
-    private static final double POLLEN_KV = 0.00055;
-    private static final double POLLEN_KP = 0.006;
+    private static final double POLLEN_KS = 0.1;
+    private static final double POLLEN_KV = 0.00064;
+    private static final double POLLEN_KP = 0.012;
 
     private static final double START_X_IN = 86.3;
     private static final double START_Y_IN = 132.6;
