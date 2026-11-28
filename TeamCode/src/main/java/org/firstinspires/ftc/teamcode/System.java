@@ -1,11 +1,16 @@
 package org.firstinspires.ftc.teamcode;
 
+
+
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.CRServo;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
@@ -16,11 +21,14 @@ public class System
     public List<String> motorConfigs = List.of("lf", "rf", "lr", "rr",
                                                 "transfer", "intake", "pollenshooter", "nectarshooter");
     public List<Boolean> motorReverses = List.of(true, false, true, false, true, true, false, false);
+    public List<Boolean> motorEncodes = List.of(false, false, false, false, true, false, true, true);
     public List<String> servoConfigs = List.of("flowerR", "flowerL", "pollengate", "nectargate",
                                                 "pollenturret", "nectarturret", "pollenangle", "nectarangle");
     public String imuConfig = "imu";
 
-    public DcMotor transfer, intake, pollenShooter, nectarShooter, lf, rf, lr, rr;
+    public DcMotor transfer, intake, nectarShooter, lf, rf, lr, rr;
+//    public DcMotor pollenShooter;
+    public DcMotorEx pollenShooter;
     public Servo flowerR, flowerL, pollenGate, nectarGate, pollenAngle, nectarAngle;
     public CRServo pollenTurret, nectarTurret;
     public IMU imu;
@@ -35,8 +43,10 @@ public class System
         rr = hardwareMap.get(DcMotor.class, configs.get(3));
         transfer = hardwareMap.get(DcMotor.class, configs.get(4));
         intake = hardwareMap.get(DcMotor.class, configs.get(5));
-        pollenShooter = hardwareMap.get(DcMotor.class, configs.get(6));
+//        pollenShooter = hardwareMap.get(DcMotor.class, configs.get(6));
         nectarShooter = hardwareMap.get(DcMotor.class, configs.get(7));
+        pollenShooter = hardwareMap.get(DcMotorEx.class, configs.get(6));
+//        nectarShooter = hardwareMap.get(DcMotorEx.class, configs.get(7));
     }
 
     public void setDirection(List<Boolean> reverses){
@@ -46,9 +56,47 @@ public class System
         rr.setDirection(reverses.get(3)? DcMotor.Direction.REVERSE : DcMotor.Direction.FORWARD);
         transfer.setDirection(reverses.get(4)? DcMotor.Direction.REVERSE : DcMotor.Direction.FORWARD);
         intake.setDirection(reverses.get(5)? DcMotor.Direction.REVERSE : DcMotor.Direction.FORWARD);
-        pollenShooter.setDirection(reverses.get(6)? DcMotor.Direction.REVERSE : DcMotor.Direction.FORWARD);
+        pollenShooter.setDirection(reverses.get(6)? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD);
+//        nectarShooter.setDirection(reverses.get(7)? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD);
+//        pollenShooter.setDirection(reverses.get(6)? DcMotor.Direction.REVERSE : DcMotor.Direction.FORWARD);
         nectarShooter.setDirection(reverses.get(7)? DcMotor.Direction.REVERSE : DcMotor.Direction.FORWARD);
     }
+
+    public void setEncoder(List<Boolean> encode){
+        lf.setMode(encode.get(0)? DcMotor.RunMode.RUN_USING_ENCODER : DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        rf.setMode(encode.get(1)? DcMotor.RunMode.RUN_USING_ENCODER : DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        lr.setMode(encode.get(2)? DcMotor.RunMode.RUN_USING_ENCODER : DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        rr.setMode(encode.get(3)? DcMotor.RunMode.RUN_USING_ENCODER : DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        transfer.setMode(encode.get(4)? DcMotor.RunMode.RUN_USING_ENCODER : DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        intake.setMode(encode.get(5)? DcMotor.RunMode.RUN_USING_ENCODER : DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        pollenShooter.setMode(encode.get(6)? DcMotorEx.RunMode.RUN_USING_ENCODER : DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
+        nectarShooter.setMode(encode.get(7)? DcMotorEx.RunMode.RUN_USING_ENCODER : DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
+    }
+
+    public void setPollenShooterPIDF(double p, double i, double d, double f) {
+        pollenShooter.setPIDFCoefficients(
+                DcMotor.RunMode.RUN_USING_ENCODER,
+                new PIDFCoefficients(p, i, d, f)
+        );
+    }
+
+//    public void setPollenShooterPositionPIDF(double p){
+//        pollenShooter.setPositionPIDFCoefficients(p);
+//    }
+
+//    public void setNectarShooterPIDF(double p, double i, double d, double f) {
+//        nectarShooter.setPIDFCoefficients(
+//                DcMotor.RunMode.RUN_USING_ENCODER,
+//                new PIDFCoefficients(p, i, d, f)
+//        );
+//    }
+
+//    public void setTransferPIDF(double p, double i, double d, double f) {
+//        transfer.setPIDFCoefficients(
+//                DcMotor.RunMode.RUN_USING_ENCODER,
+//                new PIDFCoefficients(p, i, d, f)
+//        );
+//    }
 
     public void drive(double lfPower, double rfPower, double lrPower, double rrPower){
         lf.setPower(lfPower);
@@ -80,12 +128,27 @@ public class System
         transfer.setPower(0);
     }
 
-    public void pollenShooter(double power){pollenShooter.setPower(power);}
-    public void stopPollenShooter(){pollenShooter.setPower(0);}
+//    public static double transferTpsToRpm(double tps) {
+//        return tps * 60.0 / 145.1;
+//    }
+//    public static double transferRpmToTps(double rpm) {
+//        return rpm * 145.1 / 60.0;
+//    }
 
+    public void pollenShooter(double velocity){pollenShooter.setVelocity(velocity);}
+//    public void pollenShooter(double power){pollenShooter.setPower(power);}
+    public void stopPollenShooter(){pollenShooter.setVelocity(0);}
+//    public void stopPollenShooter(){pollenShooter.setPower(0);}
+
+//    public void nectarShooter(double velocity){nectarShooter.setVelocity(velocity);}
     public void nectarShooter(double power){nectarShooter.setPower(power);}
+//    public void stopNectarShooter(){nectarShooter.setVelocity(0);}
     public void stopNectarShooter(){nectarShooter.setPower(0);}
 
+//    public void shooter(double velocity){
+//        pollenShooter.setVelocity(velocity);
+//        nectarShooter.setVelocity(velocity);
+//    }
     public void shooter(double power){
         pollenShooter.setPower(power);
         nectarShooter.setPower(power);
@@ -93,6 +156,13 @@ public class System
     public void stopShooter(){
         pollenShooter.setPower(0);
         nectarShooter.setPower(0);
+    }
+
+    public static double pollenTpsToRpm(double tps) {
+        return tps * 60.0 / 28.0;
+    }
+    public static double pollenRpmToTps(double rpm) {
+        return rpm * 28.0 / 60.0;
     }
 
 
@@ -111,7 +181,7 @@ public class System
 
     public void setFlower(double position){
         flowerR.setPosition(position);
-        flowerL.setPosition(position);
+//        flowerL.setPosition(position);
     }
 
     public void setPollenGate(double position){pollenGate.setPosition(position);}
@@ -136,4 +206,18 @@ public class System
     public void imuResetYaw(){imu.resetYaw();}
 
     public double getHeading(){return imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);}
+
+
+
+    //Voltage Sensor
+    public double getBatteryVoltage(HardwareMap hardwareMap) {
+        double result = Double.POSITIVE_INFINITY;
+        for (VoltageSensor sensor : hardwareMap.voltageSensor) {
+            double voltage = sensor.getVoltage();
+            if (voltage > 0) {
+                result = Math.min(result, voltage);
+            }
+        }
+        return result;
+    }
 }

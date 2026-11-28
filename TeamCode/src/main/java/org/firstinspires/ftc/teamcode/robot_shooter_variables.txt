@@ -1,0 +1,102 @@
+BIOBUZZ Robot and Shooter Variables
+====================================
+
+Robot geometry
+--------------
+Robot width:  404 mm = 15.90551 in
+Left/right center-to-edge distance: 202 mm = 7.95276 in on each side
+Rear extent from center of rotation: 7.2638 in = 184.50052 mm
+Front extent from center of rotation: 10.3937 in = 263.99998 mm
+Total robot length: 17.6575 in = 448.50050 mm
+Robot footprint: 404 mm wide x 448.50050 mm long
+
+Shooter position relative to Pedro/Pinpoint robot origin
+--------------------------------------------------------
+Forward offset: -3.21374 in
+  Assumption: negative means the shooter exit is behind the robot center of rotation.
+Left offset: 0 in (assumed; needs confirmation)
+Exit height above tiles: 13.59496063 in
+
+Shooter and POLLEN
+------------------
+Driven wheel diameter: 72 mm = 2.83465 in
+Driven wheel speed in current code: 1460 RPM
+POLLEN compression: 1 mm
+POLLEN spin: cancelled by the second wheel
+Measured shooter mechanism angle range: 12.2 degrees to 27.2 degrees
+Automatic angle relationship:
+  62.8 degree launch angle maps to 12.2 degree mechanism angle
+  77.8 degree launch angle maps to 27.2 degree mechanism angle
+  Launch angle and mechanism angle increase together.
+Ideal exit speed formula: pi * wheel diameter * RPM / 60
+Ideal exit speed at 1460 RPM: 216.70 in/s
+Initial modeled energy-transfer efficiency: 99 percent
+Initial modeled exit speed used for angle calculation: 214.53 in/s
+D-pad Up/Down adjusts modeled efficiency by 0.01 percent per press.
+Actual exit speed: not measured yet
+
+Projectile constants
+--------------------
+Gravity: 386.09 in/s^2
+Target opening bottom height: 53.5 in
+Target opening top height: 65.6 in
+Target opening center height: 59.55 in
+Height difference to target center: 45.95503937 in
+
+Nominal Pedro field coordinates
+-------------------------------
+Coordinate convention:
+  Origin: audience-left field corner
+  +X: right when viewed from the audience
+  +Y: toward the back wall
+  Units: inches
+
+Temporary swapped physical HIVE configuration:
+Blue HIVE is on the audience's left.
+Red HIVE is on the audience's right.
+
+Blue audience-side CELL center: X = 59.25, Y = 53.42, Z = 59.55
+Blue back-side CELL center:     X = 59.25, Y = 90.58, Z = 59.55
+Red audience-side CELL center:  X = 84.75, Y = 53.42, Z = 59.55
+Red back-side CELL center:      X = 84.75, Y = 90.58, Z = 59.55
+
+Currently tracked target:
+  Red audience-side CELL center: X = 84.75, Y = 53.42, Z = 59.55
+
+These target X/Y coordinates are nominal values inferred from the official
+field dimensions and should be checked against the physical field or AprilTags.
+
+Pedro Pathing and Pinpoint
+--------------------------
+Pinpoint supplies robot X, Y, and heading through Pedro Pathing.
+Pedro distance units: inches
+
+Starting placement assumptions:
+  Starting alliance: RED
+  Target HIVE in the temporary swapped setup: red HIVE at X = 84.75 in
+  Active target: audience-side CELL at Y = 53.42 in
+  Robot rear edge touches the audience-side wall (Y = 0).
+  Robot left edge touches the seam between the second and third tiles from
+  the audience's left (nominal X = 48 in).
+  Robot faces toward the back wall (+Y).
+
+Starting center-of-rotation pose:
+  X = 48 + 7.95276 = 55.95276 in
+  Y = 0 + 7.2638 = 7.2638 in
+  Heading = 90 degrees = pi/2 radians
+
+Starting shooter exit position, assuming a 3.21374 in rearward offset and
+zero sideways offset:
+  X = 55.95276 in
+  Y = 7.2638 - 3.21374 = 4.05006 in
+  Z = 13.59496063 in
+
+Still needed or awaiting confirmation
+-------------------------------------
+1. Confirm that -3.21374 in is a rearward shooter offset.
+2. Confirm that the shooter has zero sideways offset.
+3. Confirm that the nominal Pedro tile seam should be treated as X = 48 in.
+4. Decide how the target should change after the HIVE tips.
+5. Servo positions corresponding to 12.2 degrees and 27.2 degrees.
+6. Verify the launch-angle-to-mechanism-angle relationship with physical shots.
+7. Measured real POLLEN exit speed for correcting the ideal calculation.

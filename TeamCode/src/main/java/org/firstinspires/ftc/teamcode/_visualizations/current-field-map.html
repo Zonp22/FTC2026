@@ -1,0 +1,106 @@
+<div id="current-field-map" style="display:grid;gap:calc(var(--font-size-base) * 0.75);">
+  <style>
+    #current-field-map {
+      color-scheme: light dark;
+      --map-foreground: var(--foreground, light-dark(#172033, #f5f7ff));
+      --map-muted: var(--muted-foreground, light-dark(#5b6475, #aab4c5));
+      --map-field: var(--muted, light-dark(#e7ecf4, #202938));
+      --map-grid: var(--border, light-dark(#c8d1df, #445066));
+      --map-card: var(--card, light-dark(#ffffff, #111827));
+      --map-blue: var(--blue, light-dark(#1769e0, #5ba3ff));
+      --map-red: var(--red, light-dark(#d92d45, #ff6b7e));
+      --map-yellow: var(--yellow, light-dark(#b77900, #ffd34d));
+      --map-green: var(--green, light-dark(#198754, #57d68d));
+      --map-orange: var(--orange, light-dark(#d95f00, #ff9a45));
+      color: var(--map-foreground);
+    }
+  </style>
+  <div style="display:grid;gap:calc(var(--font-size-base) * 0.25);padding-right:100px;">
+    <h1>Current robot and HIVE map</h1>
+    <p class="text-muted">Top-down Pedro coordinates · inches · audience at the bottom</p>
+  </div>
+
+  <svg viewBox="0 0 720 785" role="img" aria-labelledby="field-map-title field-map-desc" style="display:block;width:100%;height:auto;">
+    <title id="field-map-title">Current robot start and HIVE coordinate map</title>
+    <desc id="field-map-desc">A 144 inch square field. The robot starts at X 86.3, Y 132.6, heading 270 degrees toward the audience. The active code target is X 57.8, Y 84. Saved nominal blue and red HIVE cell centers are also shown.</desc>
+
+    <!-- Field -->
+    <rect x="72" y="72" width="576" height="576" rx="4" fill="color-mix(in srgb, var(--map-field) 42%, transparent)" stroke="var(--map-foreground)" stroke-width="2"/>
+
+    <!-- 24-inch tile grid -->
+    <g stroke="var(--map-grid)" stroke-width="1">
+      <line x1="168" y1="72" x2="168" y2="648"/><line x1="264" y1="72" x2="264" y2="648"/>
+      <line x1="360" y1="72" x2="360" y2="648"/><line x1="456" y1="72" x2="456" y2="648"/>
+      <line x1="552" y1="72" x2="552" y2="648"/>
+      <line x1="72" y1="168" x2="648" y2="168"/><line x1="72" y1="264" x2="648" y2="264"/>
+      <line x1="72" y1="360" x2="648" y2="360"/><line x1="72" y1="456" x2="648" y2="456"/>
+      <line x1="72" y1="552" x2="648" y2="552"/>
+    </g>
+
+    <!-- Axes and walls -->
+    <g fill="var(--map-muted)" style="font-size:var(--font-size-base);">
+      <text x="72" y="674" text-anchor="middle">0</text><text x="168" y="674" text-anchor="middle">24</text>
+      <text x="264" y="674" text-anchor="middle">48</text><text x="360" y="674" text-anchor="middle">72</text>
+      <text x="456" y="674" text-anchor="middle">96</text><text x="552" y="674" text-anchor="middle">120</text>
+      <text x="648" y="674" text-anchor="middle">144 X</text>
+      <text x="61" y="652" text-anchor="end">0</text><text x="61" y="556" text-anchor="end">24</text>
+      <text x="61" y="460" text-anchor="end">48</text><text x="61" y="364" text-anchor="end">72</text>
+      <text x="61" y="268" text-anchor="end">96</text><text x="61" y="172" text-anchor="end">120</text>
+      <text x="61" y="76" text-anchor="end">144 Y</text>
+      <text x="360" y="50" text-anchor="middle">BACK WALL · +Y</text>
+      <text x="360" y="708" text-anchor="middle">AUDIENCE WALL · Y = 0</text>
+    </g>
+
+    <!-- Saved nominal HIVE locations -->
+    <g aria-label="Saved nominal HIVE cell centers">
+      <rect x="289" y="270" width="40" height="182" rx="16" fill="color-mix(in srgb, var(--map-blue) 18%, transparent)"/>
+      <line x1="309" y1="285.7" x2="309" y2="434.3" stroke="var(--map-blue)" stroke-width="2"/>
+      <circle cx="309" cy="285.7" r="9" fill="var(--map-blue)" data-tooltip="Blue back-side cell · (59.25, 90.58)"/>
+      <circle cx="309" cy="434.3" r="9" fill="var(--map-blue)" data-tooltip="Blue audience-side cell · (59.25, 53.42)"/>
+      <text x="281" y="260" text-anchor="middle" fill="var(--map-blue)" style="font-size:var(--font-size-base);">BLUE HIVE</text>
+
+      <rect x="391" y="270" width="40" height="182" rx="16" fill="color-mix(in srgb, var(--map-red) 18%, transparent)"/>
+      <line x1="411" y1="285.7" x2="411" y2="434.3" stroke="var(--map-red)" stroke-width="2"/>
+      <circle cx="411" cy="285.7" r="9" fill="var(--map-red)" data-tooltip="Red back-side cell · (84.75, 90.58)"/>
+      <circle cx="411" cy="434.3" r="9" fill="var(--map-red)" data-tooltip="Red audience-side cell · (84.75, 53.42)"/>
+      <text x="439" y="260" text-anchor="middle" fill="var(--map-red)" style="font-size:var(--font-size-base);">RED HIVE</text>
+    </g>
+
+    <!-- Current target and aim line -->
+    <line x1="417.2" y1="117.6" x2="303.2" y2="312" stroke="var(--map-yellow)" stroke-width="2" stroke-dasharray="8 7"/>
+    <g data-tooltip="Current TempManual2 target · (57.8, 84.0, 59.55)">
+      <circle cx="303.2" cy="312" r="15" fill="color-mix(in srgb, var(--map-yellow) 24%, transparent)" stroke="var(--map-yellow)" stroke-width="3"/>
+      <circle cx="303.2" cy="312" r="4" fill="var(--map-yellow)"/>
+      <line x1="283.2" y1="312" x2="323.2" y2="312" stroke="var(--map-yellow)" stroke-width="2"/>
+      <line x1="303.2" y1="292" x2="303.2" y2="332" stroke="var(--map-yellow)" stroke-width="2"/>
+    </g>
+    <text x="276" y="343" text-anchor="middle" fill="var(--map-foreground)" style="font-size:var(--font-size-base);">ACTIVE TARGET</text>
+    <text x="276" y="362" text-anchor="middle" fill="var(--map-muted)" style="font-size:var(--font-size-base);">(57.8, 84.0)</text>
+
+    <!-- Robot footprint at heading 270 degrees -->
+    <g data-tooltip="Robot start · center (86.3, 132.6) · heading 270°">
+      <rect x="385.4" y="88.5" width="63.6" height="70.7" rx="5" fill="color-mix(in srgb, var(--map-green) 25%, transparent)" stroke="var(--map-green)" stroke-width="3"/>
+      <circle cx="417.2" cy="117.6" r="5" fill="var(--map-green)"/>
+      <line x1="417.2" y1="117.6" x2="417.2" y2="151" stroke="var(--map-green)" stroke-width="4"/>
+      <path d="M 407 141 L 417.2 157 L 427.4 141 Z" fill="var(--map-green)"/>
+    </g>
+    <text x="463" y="105" fill="var(--map-foreground)" style="font-size:var(--font-size-base);">ROBOT START</text>
+    <text x="463" y="125" fill="var(--map-muted)" style="font-size:var(--font-size-base);">CoR (86.3, 132.6)</text>
+    <text x="463" y="145" fill="var(--map-muted)" style="font-size:var(--font-size-base);">Heading 270°</text>
+
+    <!-- Shooter exit -->
+    <circle cx="417.2" cy="104.7" r="7" fill="var(--map-orange)" stroke="var(--map-card)" stroke-width="2" data-tooltip="Shooter exit · (86.3, 135.81) · offset −3.21374 in"/>
+    <text x="463" y="82" fill="var(--map-orange)" style="font-size:var(--font-size-base);">SHOOTER (86.3, 135.81)</text>
+
+    <!-- Legend -->
+    <g transform="translate(72 744)" style="font-size:var(--font-size-base);">
+      <rect x="0" y="-12" width="18" height="18" rx="3" fill="color-mix(in srgb, var(--map-green) 25%, transparent)" stroke="var(--map-green)" stroke-width="2"/>
+      <text x="28" y="2" fill="var(--map-foreground)">Robot footprint</text>
+      <circle cx="190" cy="-3" r="7" fill="var(--map-yellow)"/><text x="207" y="2" fill="var(--map-foreground)">Active code target</text>
+      <circle cx="405" cy="-3" r="7" fill="var(--map-blue)"/><circle cx="421" cy="-3" r="7" fill="var(--map-red)"/>
+      <text x="438" y="2" fill="var(--map-foreground)">Saved nominal cells</text>
+    </g>
+  </svg>
+
+  <p class="text-small text-muted">Note: the code comment still says “red audience-side CELL,” but the actual target constants are (57.8, 84.0), close to the saved blue back-side HIVE rather than the saved red audience-side cell.</p>
+</div>
