@@ -32,7 +32,7 @@ public class Manual extends LinearOpMode {
     private double shooterVelocity = System.pollenRpmToTps(1400);
     // 1 RPM = 28 ticks / 60 seconds = 0.4667 TPS for the goBILDA 5000 Series motor.
     private double collectionPower = 0.9;
-//    private double pollenAnglePosition = 0.5;
+    private double pollenAnglePosition = 0.5;
     private double manualPower = 0.0;
     private double voltage;
 
@@ -60,6 +60,7 @@ public class Manual extends LinearOpMode {
         waitForStart();
         robot.setFlower(1);
         robot.setPollenGate(0.5);
+        robot.setPollenAngle(0);
 
         robot.imuResetYaw();
         isFlowerUp = robot.flowerR.getPosition() > 0.75;

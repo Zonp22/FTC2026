@@ -29,7 +29,8 @@ public class TurretAiming extends LinearOpMode {
     private static final double TURRET_LEFT_OFFSET_IN = 0.0;
 
     // Change this to the encoder counts measured during one full turret-output turn.
-    private static final double TURRET_TICKS_PER_OUTPUT_REV = 8192.0;
+    //The number of encoder ticks recorded when the turret rotates exactly one complete 360° revolution.
+    private static final double TURRET_TICKS_PER_OUTPUT_REV = 8192.0; 
     private static final double TURRET_ENCODER_SIGN = 1.0;
     private static final double TURRET_POWER_SIGN = 1.0;
 
