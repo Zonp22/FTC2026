@@ -26,9 +26,8 @@ public class System
                                                 "pollenturret", "nectarturret", "pollenangle", "nectarangle");
     public String imuConfig = "imu";
 
-    public DcMotor transfer, intake, nectarShooter, lf, rf, lr, rr;
-//    public DcMotor pollenShooter;
-    public DcMotorEx pollenShooter;
+    public DcMotor transfer, intake, lf, rf, lr, rr;
+    public DcMotorEx pollenShooter, nectarShooter;
     public Servo flowerR, flowerL, pollenGate, nectarGate, pollenAngle, nectarAngle;
     public CRServo pollenTurret, nectarTurret;
     public IMU imu;
@@ -43,10 +42,8 @@ public class System
         rr = hardwareMap.get(DcMotor.class, configs.get(3));
         transfer = hardwareMap.get(DcMotor.class, configs.get(4));
         intake = hardwareMap.get(DcMotor.class, configs.get(5));
-//        pollenShooter = hardwareMap.get(DcMotor.class, configs.get(6));
-        nectarShooter = hardwareMap.get(DcMotor.class, configs.get(7));
         pollenShooter = hardwareMap.get(DcMotorEx.class, configs.get(6));
-//        nectarShooter = hardwareMap.get(DcMotorEx.class, configs.get(7));
+        nectarShooter = hardwareMap.get(DcMotorEx.class, configs.get(7));
     }
 
     public void setDirection(List<Boolean> reverses){
@@ -57,9 +54,7 @@ public class System
         transfer.setDirection(reverses.get(4)? DcMotor.Direction.REVERSE : DcMotor.Direction.FORWARD);
         intake.setDirection(reverses.get(5)? DcMotor.Direction.REVERSE : DcMotor.Direction.FORWARD);
         pollenShooter.setDirection(reverses.get(6)? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD);
-//        nectarShooter.setDirection(reverses.get(7)? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD);
-//        pollenShooter.setDirection(reverses.get(6)? DcMotor.Direction.REVERSE : DcMotor.Direction.FORWARD);
-        nectarShooter.setDirection(reverses.get(7)? DcMotor.Direction.REVERSE : DcMotor.Direction.FORWARD);
+        nectarShooter.setDirection(reverses.get(7)? DcMotorEx.Direction.REVERSE : DcMotorEx.Direction.FORWARD);
     }
 
     public void setEncoder(List<Boolean> encode){
@@ -140,10 +135,8 @@ public class System
     public void stopPollenShooter(){pollenShooter.setVelocity(0);}
 //    public void stopPollenShooter(){pollenShooter.setPower(0);}
 
-//    public void nectarShooter(double velocity){nectarShooter.setVelocity(velocity);}
-    public void nectarShooter(double power){nectarShooter.setPower(power);}
-//    public void stopNectarShooter(){nectarShooter.setVelocity(0);}
-    public void stopNectarShooter(){nectarShooter.setPower(0);}
+    public void nectarShooter(double velocity){nectarShooter.setVelocity(velocity);}
+    public void stopNectarShooter(){nectarShooter.setVelocity(0);}
 
 //    public void shooter(double velocity){
 //        pollenShooter.setVelocity(velocity);
@@ -162,6 +155,12 @@ public class System
         return tps * 60.0 / 28.0;
     }
     public static double pollenRpmToTps(double rpm) {
+        return rpm * 28.0 / 60.0;
+    }
+    public static double nectarTpsToRpm(double tps) {
+        return tps * 60.0 / 28.0;
+    }
+    public static double nectarRpmToTps(double rpm) {
         return rpm * 28.0 / 60.0;
     }
 

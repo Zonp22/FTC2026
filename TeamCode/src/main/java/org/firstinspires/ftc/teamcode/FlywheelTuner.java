@@ -13,7 +13,7 @@ import java.util.Iterator;
 
 @TeleOp(name = "Flywheel Tuner", group = "Tuning")
 public class FlywheelTuner extends LinearOpMode {
-    private static final double POLLEN_GATE_OPEN = 0.5;
+    private static final double POLLEN_GATE_OPEN = 0;
     private static final double POLLEN_GATE_CLOSED = 1.0;
 
     public static double kS = 0.11, kV = 0.00055, kP = 0.01000;
