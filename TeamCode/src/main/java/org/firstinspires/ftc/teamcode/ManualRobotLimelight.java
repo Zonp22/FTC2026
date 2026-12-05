@@ -17,9 +17,9 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @TeleOp(name = "ManualRobotLimelight", group = "Main")
 public class ManualRobotLimelight extends LinearOpMode {
-    private static final double POLLEN_KS = 0.1;
-    private static final double POLLEN_KV = 0.00064;
-    private static final double POLLEN_KP = 0.012;
+    private static final double POLLEN_KS = 0.04;
+    private static final double POLLEN_KV = 0.00037;
+    private static final double POLLEN_KP = 0.0053;
     private static final double NECTAR_KS = 0.1;
     private static final double NECTAR_KV = 0.00064;
     private static final double NECTAR_KP = 0.012;

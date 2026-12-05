@@ -10,9 +10,9 @@ import com.qualcomm.robotcore.util.Range;
 @TeleOp
 public class Manual extends LinearOpMode {
 
-    private static final double POLLEN_KS = 0.1;
-    private static final double POLLEN_KV = 0.00064;
-    private static final double POLLEN_KP = 0.012;
+    private static final double POLLEN_KS = 0.05;
+    private static final double POLLEN_KV = 0.00036;
+    private static final double POLLEN_KP = 0.003;
 
     private System robot;
     private boolean isCounting = false;
@@ -29,9 +29,9 @@ public class Manual extends LinearOpMode {
     private boolean currentLT = true;
     private boolean isShooting = false;
 //    private double shooterPower = 0.35;
-    private double shooterVelocity = System.pollenRpmToTps(1400);
+    private double shooterVelocity = System.pollenRpmToTps(1380);
     // 1 RPM = 28 ticks / 60 seconds = 0.4667 TPS for the goBILDA 5000 Series motor.
-    private double collectionPower = 0.9;
+    private double collectionPower = 1;
     private double pollenAnglePosition = 0.5;
     private double manualPower = 0.0;
     private double voltage;
@@ -160,7 +160,7 @@ public class Manual extends LinearOpMode {
                 if(!currentRT) {
 //                    shooterPower = Math.min(1, shooterPower + 0.025);
                     shooterVelocity = Math.min(System.pollenRpmToTps(6000),
-                            shooterVelocity + System.pollenRpmToTps(25));
+                            shooterVelocity + System.pollenRpmToTps(20));
                 }
             }
 
@@ -171,7 +171,7 @@ public class Manual extends LinearOpMode {
                 if(!currentLT) {
 //                    shooterPower = Math.max(0, shooterPower - 0.025);
                     shooterVelocity = Math.max(0,
-                            shooterVelocity - System.pollenRpmToTps(25));
+                            shooterVelocity - System.pollenRpmToTps(20));
                 }
             }
 

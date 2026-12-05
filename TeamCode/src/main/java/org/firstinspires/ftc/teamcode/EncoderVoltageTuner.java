@@ -8,8 +8,8 @@ import com.qualcomm.robotcore.util.Range;
 
 @TeleOp(name = "Encoder Voltage Tuner", group = "Tuning")
 public class EncoderVoltageTuner extends LinearOpMode {
-    private static final String TURRET_SERVO_NAME = "nectarturret";
-    private static final String TURRET_ENCODER_NAME = "nectarturretencoder";
+    private static final String TURRET_SERVO_NAME = "pollenturret";
+    private static final String TURRET_ENCODER_NAME = "pollenturretencoder";
 
     private static final double MAX_MANUAL_POWER = 0.10;
     private static final double SERVO_TURNS_PER_TURRET_TURN = 2.75;

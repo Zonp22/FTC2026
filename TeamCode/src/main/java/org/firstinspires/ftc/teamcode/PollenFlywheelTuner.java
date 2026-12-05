@@ -11,13 +11,13 @@ import com.qualcomm.robotcore.util.Range;
 
 import java.util.Iterator;
 
-@TeleOp(name = "Flywheel Tuner", group = "Tuning")
-public class FlywheelTuner extends LinearOpMode {
+@TeleOp(name = "Pollen Flywheel Tuner", group = "Tuning")
+public class PollenFlywheelTuner extends LinearOpMode {
     private static final double POLLEN_GATE_OPEN = 0;
     private static final double POLLEN_GATE_CLOSED = 1.0;
 
-    public static double kS = 0.11, kV = 0.00055, kP = 0.01000;
-    public static double targetVelocity = 700; // ticks/sec
+    public static double kS = 0.05, kV = 0.00036, kP = 0.003;
+    public static double targetVelocity = 1380; // ticks/sec
     public static double manualPower = 0;      // open-loop test (when target = 0)
 
     @Override
@@ -73,7 +73,7 @@ public class FlywheelTuner extends LinearOpMode {
                     int direction = stickY < 0 ? 1 : -1;
                     switch (selectedField) {
                         case 0:
-                            targetVelocity = Math.max(0, targetVelocity + direction * 50);
+                            targetVelocity = Math.max(0, targetVelocity + direction * 20);
                             break;
                         case 1:
                             manualPower = Range.clip(manualPower + direction * 0.01, 0, 1);
