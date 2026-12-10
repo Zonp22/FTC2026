@@ -23,14 +23,13 @@ import com.qualcomm.robotcore.util.Range;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 /**
- * Runs path 1, shoots at the audience CELL, then runs paths 2-4.
- * The red OpMode rotates the route and aiming point 180 degrees around field center.
+ * Runs paths 1 and 2, shoots at the back CELL, then parks along path 3.
  *
  * The shooter, feed sequence, and trigonometric turret aiming intentionally
  * match Triganometry_blue.
  */
-@Autonomous(name = "Blue Half Auto", group = "Main")
-public class BlueHalfAuto extends OpMode {
+@Autonomous(name = "Close Blue Half Auto", group = "Main")
+public class CloseBlueHalfAuto extends OpMode {
     private static final double PATH_POWER = 0.65;
     private static final double PATH_TIMEOUT_SECONDS = 8.0;
     private static final double TURRET_POSITION_TIMEOUT_SECONDS = 6.0;
@@ -44,16 +43,15 @@ public class BlueHalfAuto extends OpMode {
     private static final double NECTAR_KS = 0.035;
     private static final double NECTAR_KV = 0.00039;
     private static final double NECTAR_KP = 0.0062;
-    private static final double POLLEN_TARGET_TPS = System.pollenRpmToTps(2800.0);
+    private static final double POLLEN_TARGET_TPS = System.pollenRpmToTps(2900.0);
     private static final double NECTAR_TARGET_TPS = System.nectarRpmToTps(1400.0);
 
     private static final double POLLEN_GATE_CLOSED_POSITION = 1.0;
     private static final double NECTAR_GATE_CLOSED_POSITION = 1.0;
     private static final double FLOWERS_UP_POSITION = 0.2;
 
-    private static final double FIELD_SIZE_IN = 144.0;
     private static final double BLUE_TARGET_X_IN = 84.2;
-    private static final double BLUE_TARGET_Y_IN = 58.97;
+    private static final double BLUE_TARGET_Y_IN = 83.2;
     private static final double TURRET_FORWARD_OFFSET_IN = -3.21374;
     private static final double TURRET_LEFT_OFFSET_IN = 0.0;
 
@@ -79,51 +77,19 @@ public class BlueHalfAuto extends OpMode {
             MAX_TURRET_ANGLE_RAD - TURRET_LIMIT_MARGIN_RAD;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
-    private final boolean redAlliance;
-    private final double hiveX;
-    private final double targetY;
-    private final Pose startPose;
-    private final Pose path1EndPose;
-    private final Pose path2StartPose;
-    private final Pose path2EndPose;
-    private final Pose path3EndPose;
-    private final Pose path4EndPose;
-
-    public BlueHalfAuto() {
-        this(false);
-    }
-
-    protected BlueHalfAuto(boolean redAlliance) {
-        this.redAlliance = redAlliance;
-        hiveX = routeCoordinate(BLUE_TARGET_X_IN);
-        targetY = routeCoordinate(BLUE_TARGET_Y_IN);
-
-        startPose = routePose(83.9868, 133.3136, 0.0);
-        path1EndPose = routePose(84.0, 119.5823, 270.0);
-        path2StartPose = routePose(84.0, 119.5823, 180.0);
-        path2EndPose = routePose(120.0, 119.1524, 180.0);
-        path3EndPose = routePose(120.0, 40, 180.0);
-        path4EndPose = routePose(140.0, 40, 180.0);
-    }
-
-    private double routeCoordinate(double blueCoordinate) {
-        return redAlliance ? FIELD_SIZE_IN - blueCoordinate : blueCoordinate;
-    }
-
-    private Pose routePose(double blueX, double blueY, double blueHeadingDeg) {
-        double headingDeg = redAlliance ? (blueHeadingDeg + 180.0) % 360.0 : blueHeadingDeg;
-        return poseFactory.of(routeCoordinate(blueX), routeCoordinate(blueY), headingDeg);
-    }
+    private final Pose startPose = poseFactory.of(129.5173, 8.0, 180.0);
+    private final Pose path1EndPose = poseFactory.of(129.5823, 22.5823, 180.0);
+    private final Pose path2EndPose = poseFactory.of(118.2126, 22.5042, 180.0);
+    private final Pose path3EndPose = poseFactory.of(133.6679, 22.2432, 180.0);
 
     private enum AutoState {
         TURRET_TO_ZERO,
         FOLLOWING_PATH_1,
+        FOLLOWING_PATH_2,
         WAITING_TO_SHOOT,
         SHOOTING,
-        PARKING_TURRET_BEFORE_PATH_2,
-        FOLLOWING_PATH_2,
+        PARKING_TURRET_BEFORE_PATH_3,
         FOLLOWING_PATH_3,
-        FOLLOWING_PATH_4,
         FINISHED
     }
 
@@ -135,7 +101,6 @@ public class BlueHalfAuto extends OpMode {
     private Path path1;
     private Path path2;
     private Path path3;
-    private Path path4;
     private AnalogInput turretEncoder;
     private TurretEncoderTracker turretTracker;
     private AutoState state = AutoState.FINISHED;
@@ -184,20 +149,17 @@ public class BlueHalfAuto extends OpMode {
         path1 = line(startPose, path1EndPose)
                 .linear(startPose, path1EndPose)
                 .with(foresightConfig.maxPathSpeed.at(PATH_POWER));
-        path2 = line(path2StartPose, path2EndPose)
-                .linear(path2StartPose, path2EndPose)
+        path2 = line(path1EndPose, path2EndPose)
+                .linear(path1EndPose, path2EndPose)
                 .with(foresightConfig.maxPathSpeed.at(PATH_POWER));
         path3 = line(path2EndPose, path3EndPose)
                 .linear(path2EndPose, path3EndPose)
-                .with(foresightConfig.maxPathSpeed.at(PATH_POWER));
-        path4 = line(path3EndPose, path4EndPose)
-                .linear(path3EndPose, path4EndPose)
                 .with(foresightConfig.maxPathSpeed.at(PATH_POWER));
 
         stopMechanisms();
         setFlowersUp();
 
-        telemetry.addLine(redAlliance ? "Red Half Auto ready" : "Blue Half Auto ready");
+        telemetry.addLine("Close Blue Half Auto ready");
         telemetry.addData("INIT turret placement", "%+.0f deg",
                 Math.toDegrees(TURRET_PARK_ANGLE_RAD));
         telemetry.addData("Post-shot turret park", "%+.0f deg",
@@ -243,7 +205,7 @@ public class BlueHalfAuto extends OpMode {
     public void loop() {
         follower.update();
         robot.updateShootingSequence();
-        if (state == AutoState.PARKING_TURRET_BEFORE_PATH_2
+        if (state == AutoState.PARKING_TURRET_BEFORE_PATH_3
                 || isPostShotPath()) {
             robot.stopShooter();
         } else {
@@ -272,10 +234,19 @@ public class BlueHalfAuto extends OpMode {
 
             case FOLLOWING_PATH_1:
                 if (!follower.isBusy()) {
-                    follower.hold(path1EndPose);
-                    setState(AutoState.WAITING_TO_SHOOT);
+                    follower.follow(path2);
+                    setState(AutoState.FOLLOWING_PATH_2);
                 } else if (stateTimer.seconds() >= PATH_TIMEOUT_SECONDS) {
                     finish("Path 1 timed out");
+                }
+                break;
+
+            case FOLLOWING_PATH_2:
+                if (!follower.isBusy()) {
+                    follower.hold(path2EndPose);
+                    setState(AutoState.WAITING_TO_SHOOT);
+                } else if (stateTimer.seconds() >= PATH_TIMEOUT_SECONDS) {
+                    finish("Path 2 timed out");
                 }
                 break;
 
@@ -294,44 +265,25 @@ public class BlueHalfAuto extends OpMode {
                     robot.stopCollect();
                     robot.stopShooter();
                     robot.nectarTurret.setPower(0.0);
-                    follower.hold(path1EndPose);
-                    setState(AutoState.PARKING_TURRET_BEFORE_PATH_2);
+                    setState(AutoState.PARKING_TURRET_BEFORE_PATH_3);
                 }
                 break;
 
-            case PARKING_TURRET_BEFORE_PATH_2:
+            case PARKING_TURRET_BEFORE_PATH_3:
                 if (aimed) {
                     robot.pollenTurret.setPower(0.0);
-                    follower.follow(path2);
-                    setState(AutoState.FOLLOWING_PATH_2);
-                } else if (stateTimer.seconds() >= TURRET_POSITION_TIMEOUT_SECONDS) {
-                    finish("Turret failed to reach its park angle before path 2");
-                }
-                break;
-
-            case FOLLOWING_PATH_2:
-                if (!follower.isBusy()) {
                     follower.follow(path3);
                     setState(AutoState.FOLLOWING_PATH_3);
-                } else if (stateTimer.seconds() >= PATH_TIMEOUT_SECONDS) {
-                    finish("Path 2 timed out");
+                } else if (stateTimer.seconds() >= TURRET_POSITION_TIMEOUT_SECONDS) {
+                    finish("Turret failed to reach its park angle before path 3");
                 }
                 break;
 
             case FOLLOWING_PATH_3:
                 if (!follower.isBusy()) {
-                    follower.follow(path4);
-                    setState(AutoState.FOLLOWING_PATH_4);
+                    finish("Paths 1-2, shot, and path 3 complete");
                 } else if (stateTimer.seconds() >= PATH_TIMEOUT_SECONDS) {
                     finish("Path 3 timed out");
-                }
-                break;
-
-            case FOLLOWING_PATH_4:
-                if (!follower.isBusy()) {
-                    finish("Path 1, shot, and paths 2-4 complete");
-                } else if (stateTimer.seconds() >= PATH_TIMEOUT_SECONDS) {
-                    finish("Path 4 timed out");
                 }
                 break;
 
@@ -346,9 +298,9 @@ public class BlueHalfAuto extends OpMode {
         telemetry.addData("Path busy", follower.isBusy());
         telemetry.addData("Turret mode", state == AutoState.TURRET_TO_ZERO
                 ? "ZERO"
-                : state == AutoState.PARKING_TURRET_BEFORE_PATH_2
+                : state == AutoState.PARKING_TURRET_BEFORE_PATH_3
                         ? "PARK"
-                        : isPostShotPath() ? "OFF" : "FIELD TARGET");
+                        : isPostShotPath() ? "OFF" : "BACK CELL");
         telemetry.addData("Turret", "target %.1f, current %.1f, error %.1f deg",
                 Math.toDegrees(requestedTurretAngle),
                 Math.toDegrees(currentTurretAngle),
@@ -401,15 +353,15 @@ public class BlueHalfAuto extends OpMode {
                 + TURRET_FORWARD_OFFSET_IN * headingSin
                 + TURRET_LEFT_OFFSET_IN * headingCos;
 
-        boolean parkingTurret = state == AutoState.PARKING_TURRET_BEFORE_PATH_2;
+        boolean parkingTurret = state == AutoState.PARKING_TURRET_BEFORE_PATH_3;
         if (state == AutoState.TURRET_TO_ZERO) {
             requestedTurretAngle = 0.0;
         } else if (parkingTurret) {
             requestedTurretAngle = TURRET_PARK_ANGLE_RAD;
         } else {
             double targetFieldBearing = Math.atan2(
-                    targetY - turretY,
-                    hiveX - turretX
+                    BLUE_TARGET_Y_IN - turretY,
+                    BLUE_TARGET_X_IN - turretX
             );
             requestedTurretAngle = wrapRadians(targetFieldBearing - poseHeading);
         }
@@ -482,9 +434,7 @@ public class BlueHalfAuto extends OpMode {
     }
 
     private boolean isPostShotPath() {
-        return state == AutoState.FOLLOWING_PATH_2
-                || state == AutoState.FOLLOWING_PATH_3
-                || state == AutoState.FOLLOWING_PATH_4;
+        return state == AutoState.FOLLOWING_PATH_3;
     }
 
     private void setFlowersUp() {

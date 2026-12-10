@@ -11,6 +11,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
@@ -18,6 +19,16 @@ import java.util.List;
 
 public class System
 {
+    private static final double SHOOT_WARMUP_SECONDS = 0.0;
+    private static final double SHOOT_FEED_SECONDS = 1.3;
+    private static final double SHOOT_SEQUENCE_SECONDS =
+            SHOOT_WARMUP_SECONDS + SHOOT_FEED_SECONDS;
+    private static final double SHOOT_FEED_POWER = 0.9;
+    private static final double POLLEN_GATE_OPEN_POSITION = 0.45;
+    private static final double POLLEN_GATE_CLOSED_POSITION = 1.0;
+    private static final double NECTAR_GATE_OPEN_POSITION = 0.0;
+    private static final double NECTAR_GATE_CLOSED_POSITION = 1.0;
+
     public List<String> motorConfigs = List.of("lf", "rf", "lr", "rr",
                                                 "transfer", "intake", "pollenshooter", "nectarshooter");
     public List<Boolean> motorReverses = List.of(true, false, true, false, true, true, false, false);
@@ -32,6 +43,11 @@ public class System
     public CRServo pollenTurret, nectarTurret;
     public IMU imu;
     public IMU.Parameters params;
+
+    private final ElapsedTime shootingSequenceTimer = new ElapsedTime();
+    private boolean shootingSequenceActive = false;
+    private boolean shootingSequenceStoppedThisLoop = false;
+    private boolean shootingSequenceGatesClosed = true;
 
     //Motors
     public void motorSetup(HardwareMap hardwareMap, List<String> configs)
@@ -121,6 +137,82 @@ public class System
     public void stopCollect(){
         intake.setPower(0);
         transfer.setPower(0);
+    }
+
+    public void updateShootingSequence() {
+        shootingSequenceStoppedThisLoop = false;
+        if (!shootingSequenceActive) {
+            return;
+        }
+
+        double elapsedSeconds = shootingSequenceTimer.seconds();
+        if (elapsedSeconds >= SHOOT_SEQUENCE_SECONDS) {
+            stopShootingSequence(true);
+        } else if (elapsedSeconds >= SHOOT_WARMUP_SECONDS) {
+            setShootingSequenceGates(false);
+            collect(SHOOT_FEED_POWER);
+        } else {
+            setShootingSequenceGates(true);
+            stopCollect();
+        }
+    }
+
+    public void toggleShootingSequence() {
+        if (shootingSequenceActive) {
+            stopShootingSequence(true);
+        } else {
+            shootingSequenceActive = true;
+            shootingSequenceStoppedThisLoop = false;
+            shootingSequenceTimer.reset();
+            if (SHOOT_WARMUP_SECONDS <= 0.0) {
+                setShootingSequenceGates(false);
+                collect(SHOOT_FEED_POWER);
+            } else {
+                setShootingSequenceGates(true);
+                stopCollect();
+            }
+        }
+    }
+
+    public void cancelShootingSequence() {
+        stopShootingSequence(false);
+    }
+
+    public boolean isShootingSequenceActive() {
+        return shootingSequenceActive;
+    }
+
+    public boolean shootingSequenceStoppedThisLoop() {
+        return shootingSequenceStoppedThisLoop;
+    }
+
+    public boolean areShootingSequenceGatesClosed() {
+        return shootingSequenceGatesClosed;
+    }
+
+    public double getShootingSequenceElapsedSeconds() {
+        return shootingSequenceActive ? shootingSequenceTimer.seconds() : 0.0;
+    }
+
+    public double getShootingSequenceDurationSeconds() {
+        return SHOOT_SEQUENCE_SECONDS;
+    }
+
+    private void stopShootingSequence(boolean stoppedThisLoop) {
+        shootingSequenceActive = false;
+        shootingSequenceStoppedThisLoop = stoppedThisLoop;
+        setShootingSequenceGates(true);
+        stopCollect();
+    }
+
+    private void setShootingSequenceGates(boolean closed) {
+        setPollenGate(closed
+                ? POLLEN_GATE_CLOSED_POSITION
+                : POLLEN_GATE_OPEN_POSITION);
+        setNectarGate(closed
+                ? NECTAR_GATE_CLOSED_POSITION
+                : NECTAR_GATE_OPEN_POSITION);
+        shootingSequenceGatesClosed = closed;
     }
 
 //    public static double transferTpsToRpm(double tps) {
